@@ -11,6 +11,7 @@
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
         <p>Добро пожаловать в веб-приложение «Поликлиника».</p>
         <p>Сервис находится в разработке.</p>
+        <a class="button" href="/login">Войти</a>
     </main>
 </body>
 </html>

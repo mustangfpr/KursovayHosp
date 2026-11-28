@@ -15,3 +15,39 @@ main {
     border-radius: 8px;
 }
 h1 { margin-top: 0; }
+
+form {
+    display: grid;
+    gap: 8px;
+    max-width: 320px;
+}
+
+input:not([type="hidden"]) {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #60767a;
+    border-radius: 4px;
+    font: inherit;
+}
+
+.button,
+button {
+    display: inline-block;
+    justify-self: start;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 4px;
+    background: #167b79;
+    color: #fff;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover,
+button:hover {
+    background: #126361;
+}
+
+.form-error { color: #9b241c; }

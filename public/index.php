@@ -2,22 +2,40 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AuthController;
 use App\Controllers\HomeController;
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
 header('Content-Type: text/html; charset=utf-8');
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-if ($path !== '/' && $path !== '/index.php') {
+$method = $_SERVER['REQUEST_METHOD'];
+$methods = match ($path) {
+    '/', '/index.php', '/patient', '/reception' => ['GET', 'HEAD'],
+    '/login' => ['GET', 'HEAD', 'POST'],
+    '/logout' => ['POST'],
+    default => [],
+};
+
+if ($methods === []) {
     http_response_code(404);
     echo 'Страница не найдена';
     exit;
 }
-
-if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+if (!in_array($method, $methods, true)) {
     http_response_code(405);
-    header('Allow: GET, HEAD');
+    header('Allow: ' . implode(', ', $methods));
+    exit;
+}
+if ($path === '/' || $path === '/index.php') {
+    (new HomeController())->index();
     exit;
 }
 
-(new HomeController())->index();
+$auth = new AuthController();
+match ($path) {
+    '/login' => $method === 'POST' ? $auth->login() : $auth->showLogin(),
+    '/patient' => $auth->cabinet('patient', 'Кабинет пациента'),
+    '/reception' => $auth->cabinet('receptionist', 'Кабинет регистратуры'),
+    '/logout' => $auth->logout(),
+};
