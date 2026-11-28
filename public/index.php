@@ -12,7 +12,7 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];
 $methods = match ($path) {
     '/', '/index.php', '/patient', '/reception' => ['GET', 'HEAD'],
-    '/login' => ['GET', 'HEAD', 'POST'],
+    '/login', '/register' => ['GET', 'HEAD', 'POST'],
     '/logout' => ['POST'],
     default => [],
 };
@@ -35,6 +35,7 @@ if ($path === '/' || $path === '/index.php') {
 $auth = new AuthController();
 match ($path) {
     '/login' => $method === 'POST' ? $auth->login() : $auth->showLogin(),
+    '/register' => $method === 'POST' ? $auth->register() : $auth->showRegister(),
     '/patient' => $auth->cabinet('patient', 'Кабинет пациента'),
     '/reception' => $auth->cabinet('receptionist', 'Кабинет регистратуры'),
     '/logout' => $auth->logout(),

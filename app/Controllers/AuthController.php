@@ -28,6 +28,8 @@ final class AuthController
     public function showLogin(string $error = '', string $login = ''): void
     {
         $csrfToken = $this->csrfToken();
+        $registered = $_SESSION['registration_complete'] ?? false;
+        unset($_SESSION['registration_complete']);
         require dirname(__DIR__) . '/Views/login.php';
     }
 
@@ -55,6 +57,49 @@ final class AuthController
 
         http_response_code(401);
         $this->showLogin('Неверный логин или пароль', $login);
+    }
+
+    public function showRegister(string $error = '', string $name = '', string $login = ''): void
+    {
+        $csrfToken = $this->csrfToken();
+        require dirname(__DIR__) . '/Views/register.php';
+    }
+
+    public function register(): void
+    {
+        if (!$this->validCsrfToken()) {
+            $this->forbidden('Не удалось подтвердить запрос. Откройте форму регистрации снова.');
+            return;
+        }
+
+        $name = is_string($_POST['name'] ?? null) ? trim($_POST['name']) : '';
+        $login = is_string($_POST['login'] ?? null) ? trim($_POST['login']) : '';
+        $password = $_POST['password'] ?? null;
+        $confirmation = $_POST['password_confirmation'] ?? null;
+
+        $error = match (true) {
+            $name === '', $login === '', !is_string($password), $password === '',
+            !is_string($confirmation), $confirmation === '' => 'Заполните все поля.',
+            !preg_match('/\A[^\x00\r\n]{1,150}\z/u', $name) => 'Введите имя длиной до 150 символов.',
+            !preg_match('/\A[^\x00\r\n]{1,100}\z/u', $login) => 'Введите логин длиной до 100 символов.',
+            $password !== $confirmation => 'Пароли не совпадают.',
+            strlen($password) > 72, str_contains($password, "\0") => 'Введите пароль длиной не более 72 байт без нулевых символов.',
+            default => '',
+        };
+        if ($error !== '') {
+            http_response_code(422);
+            $this->showRegister($error, $name, $login);
+            return;
+        }
+
+        if (!User::createPatient($name, $login, password_hash($password, PASSWORD_DEFAULT))) {
+            http_response_code(409);
+            $this->showRegister('Этот логин уже занят. Выберите другой.', $name, $login);
+            return;
+        }
+
+        $_SESSION['registration_complete'] = true;
+        $this->redirect('/login');
     }
 
     public function cabinet(string $role, string $title): void
