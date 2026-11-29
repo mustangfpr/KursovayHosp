@@ -104,20 +104,30 @@ final class AuthController
 
     public function cabinet(string $role, string $title): void
     {
-        $id = $_SESSION['user_id'] ?? null;
-        $user = is_int($id) ? User::findById($id) : null;
+        $user = $this->requireRole($role);
         if ($user === null) {
-            $this->redirect('/login');
-            return;
-        }
-        if ($user['role'] !== $role) {
-            $this->forbidden('У вас нет доступа к этому кабинету.');
             return;
         }
 
         $name = $user['name'];
         $csrfToken = $this->csrfToken();
         require dirname(__DIR__) . '/Views/cabinet.php';
+    }
+
+    public function requireRole(string $role): ?array
+    {
+        $id = $_SESSION['user_id'] ?? null;
+        $user = is_int($id) ? User::findById($id) : null;
+        if ($user === null) {
+            $this->redirect('/login');
+            return null;
+        }
+        if ($user['role'] !== $role) {
+            $this->forbidden('У вас нет доступа к этой странице.');
+            return null;
+        }
+
+        return $user;
     }
 
     public function logout(): void
@@ -144,12 +154,12 @@ final class AuthController
         $this->redirect('/');
     }
 
-    private function csrfToken(): string
+    public function csrfToken(): string
     {
         return $_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
     }
 
-    private function validCsrfToken(): bool
+    public function validCsrfToken(): bool
     {
         $expected = $_SESSION['csrf_token'] ?? null;
         $actual = $_POST['csrf_token'] ?? null;

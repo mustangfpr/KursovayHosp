@@ -22,7 +22,8 @@ form {
     max-width: 320px;
 }
 
-input:not([type="hidden"]) {
+input:not([type="hidden"]),
+select {
     box-sizing: border-box;
     width: 100%;
     padding: 8px;
@@ -51,3 +52,19 @@ button:hover {
 }
 
 .form-error { color: #9b241c; }
+
+.schedule-table {
+    overflow-x: auto;
+}
+
+.schedule-table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.schedule-table th,
+.schedule-table td {
+    padding: 8px;
+    border-bottom: 1px solid #d7e0e2;
+    text-align: left;
+}

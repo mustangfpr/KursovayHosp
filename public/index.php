@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
+use App\Controllers\ScheduleController;
 
 require dirname(__DIR__) . '/app/bootstrap.php';
 
@@ -12,7 +13,7 @@ $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $method = $_SERVER['REQUEST_METHOD'];
 $methods = match ($path) {
     '/', '/index.php', '/patient', '/reception' => ['GET', 'HEAD'],
-    '/login', '/register' => ['GET', 'HEAD', 'POST'],
+    '/login', '/register', '/reception/schedule' => ['GET', 'HEAD', 'POST'],
     '/logout' => ['POST'],
     default => [],
 };
@@ -38,5 +39,6 @@ match ($path) {
     '/register' => $method === 'POST' ? $auth->register() : $auth->showRegister(),
     '/patient' => $auth->cabinet('patient', 'Кабинет пациента'),
     '/reception' => $auth->cabinet('receptionist', 'Кабинет регистратуры'),
+    '/reception/schedule' => (new ScheduleController($auth))->handle($method === 'POST'),
     '/logout' => $auth->logout(),
 };
