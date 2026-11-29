@@ -12,6 +12,8 @@
         <p><?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?></p>
         <?php if ($role === 'receptionist'): ?>
             <p><a href="/reception/schedule">Расписание врачей</a></p>
+        <?php elseif ($role === 'patient'): ?>
+            <p><a href="/patient/schedule">Расписание врачей</a></p>
         <?php endif; ?>
         <form method="post" action="/logout">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">

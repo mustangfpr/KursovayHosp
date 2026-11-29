@@ -29,6 +29,36 @@ final class Schedule
         )->fetch_all(MYSQLI_ASSOC);
     }
 
+    public function specialties(): array
+    {
+        return $this->connection->query(
+            'SELECT id, name FROM specialties ORDER BY name, id',
+        )->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function doctorsForSpecialty(int $specialtyId): array
+    {
+        return $this->connection->execute_query(
+            'SELECT id, full_name
+             FROM doctors
+             WHERE specialty_id = ?
+             ORDER BY full_name, id',
+            [$specialtyId],
+        )->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function upcomingForDoctor(int $specialtyId, int $doctorId, string $now): array
+    {
+        return $this->connection->execute_query(
+            'SELECT a.starts_at
+             FROM appointment_slots AS a
+             JOIN doctors AS d ON d.id = a.doctor_id
+             WHERE d.specialty_id = ? AND a.doctor_id = ? AND a.starts_at > ?
+             ORDER BY a.starts_at',
+            [$specialtyId, $doctorId, $now],
+        )->fetch_all(MYSQLI_ASSOC);
+    }
+
     public function upcoming(string $now): array
     {
         return $this->connection->execute_query(
