@@ -37,7 +37,7 @@ final class User
     public static function findById(int $id): ?array
     {
         return Database::connect()->execute_query(
-            'SELECT name, role FROM users WHERE id = ?',
+            'SELECT id, name, role FROM users WHERE id = ?',
             [$id],
         )->fetch_assoc();
     }

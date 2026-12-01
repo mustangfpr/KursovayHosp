@@ -45,7 +45,7 @@
             <div class="schedule-table">
                 <table>
                     <thead>
-                        <tr><th scope="col">Врач</th><th scope="col">Специальность</th><th scope="col">Дата и время</th></tr>
+                        <tr><th scope="col">Врач</th><th scope="col">Специальность</th><th scope="col">Дата и время</th><th scope="col">Статус</th></tr>
                     </thead>
                     <tbody>
                         <?php foreach ($slots as $slot): ?>
@@ -53,6 +53,7 @@
                                 <td><?= $escape($slot['full_name']) ?></td>
                                 <td><?= $escape($slot['specialty']) ?></td>
                                 <td><time datetime="<?= $escape(str_replace(' ', 'T', $slot['starts_at'])) ?>"><?= (new DateTimeImmutable($slot['starts_at']))->format('d.m.Y H:i') ?></time></td>
+                                <td><?= $slot['booked'] ? 'Занято' : 'Свободно' ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

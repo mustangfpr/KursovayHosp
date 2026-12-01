@@ -68,3 +68,17 @@ button:hover {
     border-bottom: 1px solid #d7e0e2;
     text-align: left;
 }
+
+.appointment-times {
+    list-style: none;
+    padding: 0;
+}
+
+.appointment-times form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    max-width: none;
+    margin-bottom: 8px;
+}

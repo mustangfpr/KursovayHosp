@@ -11,6 +11,13 @@
     <main>
         <p><a href="/patient">В кабинет пациента</a></p>
         <h1>Расписание врачей</h1>
+        <?php if ($notice !== null): ?>
+            <?php if ($notice['success']): ?>
+                <p role="status"><?= $escape($notice['message']) ?></p>
+            <?php else: ?>
+                <p class="form-error" role="alert"><?= $escape($notice['message']) ?></p>
+            <?php endif; ?>
+        <?php endif; ?>
         <?php if ($error !== ''): ?>
             <p class="form-error" role="alert"><?= $escape($error) ?></p>
         <?php endif; ?>
@@ -55,10 +62,17 @@
                 <p>У этого врача пока нет свободного времени</p>
             <?php else: ?>
                 <h3>Время приёма по Москве</h3>
-                <ul>
+                <ul class="appointment-times">
                     <?php foreach ($slots as $slot): ?>
                         <?php $start = new DateTimeImmutable($slot['starts_at'], $zone); ?>
-                        <li><time datetime="<?= $start->format(DATE_ATOM) ?>"><?= $start->format('d.m.Y H:i') ?></time></li>
+                        <li>
+                            <form method="post" action="/patient/schedule">
+                                <input type="hidden" name="appointment_slot_id" value="<?= (int) $slot['id'] ?>">
+                                <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
+                                <time id="slot-<?= (int) $slot['id'] ?>" datetime="<?= $start->format(DATE_ATOM) ?>"><?= $start->format('d.m.Y H:i') ?></time>
+                                <button type="submit" aria-describedby="slot-<?= (int) $slot['id'] ?>">Записаться</button>
+                            </form>
+                        </li>
                     <?php endforeach; ?>
                 </ul>
             <?php endif; ?>

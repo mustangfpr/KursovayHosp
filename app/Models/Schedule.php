@@ -50,10 +50,12 @@ final class Schedule
     public function upcomingForDoctor(int $specialtyId, int $doctorId, string $now): array
     {
         return $this->connection->execute_query(
-            'SELECT a.starts_at
+            'SELECT a.id, a.starts_at
              FROM appointment_slots AS a
              JOIN doctors AS d ON d.id = a.doctor_id
+             LEFT JOIN appointments AS booking ON booking.appointment_slot_id = a.id
              WHERE d.specialty_id = ? AND a.doctor_id = ? AND a.starts_at > ?
+                 AND booking.appointment_slot_id IS NULL
              ORDER BY a.starts_at',
             [$specialtyId, $doctorId, $now],
         )->fetch_all(MYSQLI_ASSOC);
@@ -62,10 +64,12 @@ final class Schedule
     public function upcoming(string $now): array
     {
         return $this->connection->execute_query(
-            'SELECT d.full_name, s.name AS specialty, a.starts_at
+            'SELECT d.full_name, s.name AS specialty, a.starts_at,
+                    booking.appointment_slot_id IS NOT NULL AS booked
              FROM appointment_slots AS a
              JOIN doctors AS d ON d.id = a.doctor_id
              JOIN specialties AS s ON s.id = d.specialty_id
+             LEFT JOIN appointments AS booking ON booking.appointment_slot_id = a.id
              WHERE a.starts_at > ?
              ORDER BY a.starts_at, d.full_name, d.id',
             [$now],
