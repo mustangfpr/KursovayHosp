@@ -25,7 +25,7 @@ final class ScheduleController
             return;
         }
 
-        $now = new DateTimeImmutable('now', new DateTimeZone('Europe/Moscow'));
+        $zone = new DateTimeZone('Europe/Moscow');
         $schedule = Schedule::connect();
         $doctorId = '';
         $date = '';
@@ -39,23 +39,25 @@ final class ScheduleController
             $doctor = filter_var($doctorId, FILTER_VALIDATE_INT, [
                 'options' => ['min_range' => 1, 'max_range' => 4294967295],
             ]);
-            $startsAt = $this->parseStart($date, $time, $now->getTimezone());
+            $startsAt = $this->parseStart($date, $time, $zone);
 
             $status = 422;
             if ($doctor === false) {
                 $error = 'Выберите врача из списка.';
             } elseif ($startsAt === null) {
                 $error = 'Укажите корректные дату и время приёма.';
-            } elseif ($startsAt <= $now) {
+            } elseif ($startsAt <= new DateTimeImmutable('now', $zone)) {
                 $error = 'Время приёма должно быть в будущем.';
             } else {
-                $added = $schedule->addSlot($doctor, $startsAt->format('Y-m-d H:i:s'));
-                if ($added === true) {
+                $result = $schedule->addSlot($doctor, $startsAt->format('Y-m-d H:i:s'));
+                if ($result === 'added') {
                     $_SESSION['slot_added'] = true;
                     header('Location: /reception/schedule', true, 303);
                     return;
                 }
-                if ($added === null) {
+                if ($result === 'past') {
+                    $error = 'Время приёма должно быть в будущем.';
+                } elseif ($result === 'missing') {
                     $error = 'Врач не найден. Выберите врача из списка.';
                 } else {
                     $status = 409;
@@ -69,6 +71,7 @@ final class ScheduleController
         unset($_SESSION['slot_added']);
         $csrfToken = $this->auth->csrfToken();
         $doctors = $schedule->doctors();
+        $now = new DateTimeImmutable('now', $zone);
         $slots = $schedule->upcoming($now->format('Y-m-d H:i:s'));
         require dirname(__DIR__) . '/Views/schedule.php';
     }
